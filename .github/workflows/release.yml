@@ -1,0 +1,72 @@
+# Builds FastTerm on a clean Windows runner, runs the headless tests and, for a v* tag, creates a DRAFT release
+# with the zip (published by hand after checking it). Run by hand (workflow_dispatch) it only builds, tests and
+# keeps the zip as an artifact.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # create the release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version from the tag
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF_NAME#v}"; else v="0.0.0-dev"; fi
+          echo "FASTTERM_VERSION=$v" >> "$GITHUB_ENV"
+          echo "PKG=FastTerm-v$v-win-x64" >> "$GITHUB_ENV"
+
+      - name: Build
+        shell: cmd
+        run: build.bat
+
+      - name: Tests (no window)
+        shell: cmd
+        run: |
+          call tests\reflow_test.bat || exit /b 1
+          call tests\vt_features_test.bat || exit /b 1
+          call tests\fuzz_vt.bat 60 || exit /b 1
+
+      - name: Check the exe
+        shell: pwsh
+        run: |
+          $v = (Get-Item build\fastterm.exe).VersionInfo
+          "FileVersion: $($v.FileVersion)  ProductVersion: $($v.ProductVersion)"
+          if ($v.ProductVersion -ne $env:FASTTERM_VERSION) { throw "version resource is $($v.ProductVersion)" }
+          # the exe must not carry the build machine's folders (PDBALTPATH)
+          if (Select-String -Path build\fastterm.exe -Pattern 'D:\\a\\' -SimpleMatch -Quiet) { throw "build path inside the exe" }
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist\$env:PKG | Out-Null
+          Copy-Item build\fastterm.exe, LICENSE, THIRD_PARTY_NOTICES.md, README.md dist\$env:PKG
+          Compress-Archive -Path dist\$env:PKG\* -DestinationPath dist\$env:PKG.zip
+          Compress-Archive -Path build\fastterm.pdb -DestinationPath dist\$env:PKG-symbols.zip
+          Get-FileHash dist\*.zip -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content dist\SHA256SUMS.txt
+          Get-Content dist\SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PKG }}
+          path: dist/*
+
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="docs/releases/v${FASTTERM_VERSION}.md"
+          [ -f "$notes" ] || notes=/dev/null
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS.txt --draft \
+            --title "FastTerm $GITHUB_REF_NAME" --notes-file "$notes"

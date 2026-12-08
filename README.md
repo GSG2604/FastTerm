@@ -62,6 +62,15 @@ In termbench, FastTerm is 3-5x Windows Terminal with color.
 
 The interface text is in Spanish for now.
 
+## Download
+
+Get the zip from [Releases](https://github.com/GSG2604/FastTerm/releases), unzip it anywhere and run
+`fastterm.exe`. Nothing is installed.
+
+The exe is not code-signed, so Windows SmartScreen may warn the first time: "More info" ->
+"Run anyway". Release builds are made by GitHub Actions from the tagged source
+(`.github/workflows/release.yml`).
+
 ## Command line
 
 ```

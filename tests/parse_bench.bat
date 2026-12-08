@@ -2,7 +2,7 @@
 rem Parser speed on real frames (bench\make_frames.py makes them, with TermRender): builds build\tests\parse_bench.exe with
 rem terminal.cpp and runs it. No window, does not take the focus.   parse_bench.bat [mode...]
 setlocal
-where cl >nul 2>nul || call "%~dp0..\tools\msvc\setup_x64.bat" >nul
+call "%~dp0..\tools\msvc_env.bat" || exit /b 1
 if not exist "%~dp0..\build\tests" mkdir "%~dp0..\build\tests"
 cl /nologo /O2 /std:c++20 /EHsc /W3 /MT /utf-8 /DUNICODE /D_UNICODE /DNOMINMAX /D_CRT_SECURE_NO_WARNINGS ^
    /Fo"%~dp0..\build\tests\\" /Fe"%~dp0..\build\tests\parse_bench.exe" ^
