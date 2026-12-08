@@ -4,7 +4,11 @@ A terminal for Windows that is its own console server. Programs (cmd, PowerShell
 connect straight to it through the kernel console driver: no ConPTY, no OpenConsole and no conhost in
 between. Escape sequences are parsed once, and the screen is drawn with Direct3D 11.
 
-<!-- screenshot: tabs, panes and a TermRender video -->
+![A video playing in FastTerm with a 1 px font](docs/termbrowser-1px.gif)
+
+*[TermBrowser](https://github.com/GSG2604/TermBrowser) playing a video in FastTerm with a 1 px font:
+1478x407 cells of 24-bit color at 60 fps, about 86 MB/s of text. The video is Big Buck Bunny
+(© Blender Foundation, CC BY 3.0).*
 
 ## Why
 
