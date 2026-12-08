@@ -1,0 +1,23 @@
+# compiled output
+build/
+
+# portable MSVC and its packages (see README: Building)
+tools/msvc/
+tools/downloads/
+tools/download/
+tools/portable-msvc.py
+
+# reference sources with their own history (Windows Terminal clone)
+research/
+
+# test output and frames for parse_bench (bench\make_frames.py makes them again)
+bench/results/
+bench/frames/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# local notes, old history and results (not part of the project)
+dev/
+*.bak
