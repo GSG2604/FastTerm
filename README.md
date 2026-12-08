@@ -4,11 +4,17 @@ A terminal for Windows that is its own console server. Programs (cmd, PowerShell
 connect straight to it through the kernel console driver: no ConPTY, no OpenConsole and no conhost in
 between. Escape sequences are parsed once, and the screen is drawn with Direct3D 11.
 
-![A video playing in FastTerm with a 1 px font](docs/termbrowser-1px.gif)
+![YouTube in FastTerm with a 1 px font](docs/youtube-1px.gif)
 
-*[TermBrowser](https://github.com/GSG2604/TermBrowser) playing a video in FastTerm with a 1 px font:
-1478x407 cells of 24-bit color at 60 fps, about 86 MB/s of text. The video is Big Buck Bunny
-(© Blender Foundation, CC BY 3.0).*
+*YouTube in [TermBrowser](https://github.com/GSG2604/TermBrowser), running in FastTerm with a 1 px font:
+1478x407 cells of 24-bit color at 60 fps, about 86 MB/s of text. Every pixel is a half-block
+character.*
+
+![Tearing a tab off, docking it back and joining it as a pane](docs/tabs.gif)
+
+*Tabs and windows: tear a tab off into its own window and dock it back. To make a pane, hold a tab
+still over a terminal; the circle fills, the tab unfolds into the slot it would take, and you drop it.
+The chevron on a group tab shows the panes as live thumbnails.*
 
 ## Why
 
